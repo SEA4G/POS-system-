@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coffee Gear POS">
+<meta name="theme-color" content="#6f4e37">
+<title>POS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600&display=swap">
+<style>
+:root{--bg:#f6efe7;--card:#fffaf4;--ink:#3b2a20;--muted:#8a7462;--line:#e8dccd;--brand:#6f4e37;--brand2:#8b6448;--accent:#b5651d;--teal:#008fa6;--ok:#2f7d4f;--warn:#c0841a;--bad:#b3392f;--r:12px;--sh:0 2px 10px rgba(80,50,30,.08)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Khmer","Khmer OS","Khmer OS System","Leelawadee UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;background:var(--bg);color:var(--ink)}
+:lang(km) body,body:lang(km){line-height:1.75}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 16px;background:linear-gradient(90deg,#4a3225,#6f4e37);color:#fff;box-shadow:var(--sh)}
+.brand{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
+.brand::before{content:"☕"}
+.badge{font-size:12px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.18)}
+.badge.api{background:#2f7d4f}.badge.local{background:#b5651d}
+.hgap{flex:1}
+header select,header input{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:4px 8px;color:#fff}
+header select option{color:#000}
+header label{display:flex;align-items:center;gap:6px;font-size:13px}
+header .rate{width:76px}
+header button{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:4px 10px;cursor:pointer}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 16px 0;background:var(--bg);position:sticky;top:52px;z-index:15}
+nav button{border:0;background:transparent;padding:9px 14px;border-radius:10px 10px 0 0;cursor:pointer;color:var(--muted);white-space:nowrap;font-weight:600}
+nav button.on{background:var(--card);color:var(--brand);box-shadow:0 -2px 0 var(--accent) inset}
+main{padding:12px 16px 40px;max-width:1400px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--sh);margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:15px;color:var(--brand);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3 .sp{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pos{display:grid;grid-template-columns:1fr 380px;gap:14px;align-items:start}
+.pos > *,.grid2 > *{min-width:0}
+.cart{position:sticky;top:110px}
+input,select,textarea{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 9px;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #e0b48a;border-color:var(--accent)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.form label,.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.form .wide{grid-column:1/-1}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--brand2)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.btn.pri:hover{background:#5b3f2c}
+.btn.acc{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.dan{color:var(--bad)}
+.btn.sm{padding:3px 8px;font-size:12px}
+.btn.big{width:100%;padding:12px;font-size:16px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;cursor:pointer}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:10px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:.15s;text-align:left}
+.pcard:hover{border-color:var(--accent);transform:translateY(-1px)}
+.pcard.dis{opacity:.5;cursor:not-allowed}
+.pcard .nm{font-weight:600}
+.pcard .ds{font-size:12px;color:var(--muted);min-height:18px}
+.pcard .pr{font-size:16px;font-weight:700;color:var(--accent)}
+.muted{color:var(--muted);font-size:12px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;background:#efe4d6;color:var(--brand)}
+.tag.low{background:#fbe9d0;color:#9a5a00}.tag.bad{background:#f7dcd9;color:var(--bad)}.tag.ok{background:#dff0e5;color:var(--ok)}
+.cl{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.qty input{width:48px;text-align:center;padding:3px}
+.tot{display:flex;justify-content:space-between;padding:3px 0}
+.tot.big{font-size:20px;font-weight:700;color:var(--brand);border-top:2px solid var(--line);margin-top:4px;padding-top:8px}
+.khr{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.pays{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pays label{border:1px solid var(--line);border-radius:8px;padding:7px 4px;text-align:center;cursor:pointer;background:#fff;font-size:13px}
+.pays input{display:none}
+.pays label.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:middle}
+th{background:#f3e8db;color:var(--brand);font-weight:600;position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.vd td{color:#aa9a8c;text-decoration:line-through}
+tr.vd td:last-child{text-decoration:none}
+.empty{text-align:center;color:var(--muted);padding:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;box-shadow:var(--sh)}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:22px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpi.neg .v{color:var(--bad)}
+.kpi.alert .v{color:var(--warn)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+#chart{width:100%;overflow-x:auto}
+#chart svg{display:block}
+#chart rect.bar:hover{opacity:.8}
+.tip{position:fixed;pointer-events:none;background:#3b2a20;color:#fff;padding:6px 9px;border-radius:6px;font-size:12px;z-index:60;display:none;white-space:pre}
+.modal{position:fixed;inset:0;background:rgba(40,25,15,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.mbox{background:var(--card);border-radius:14px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.mbox h3{margin-top:0;color:var(--brand)}
+.receipt{font-family:ui-monospace,Menlo,Consolas,"Noto Sans Khmer",monospace;background:#fff;border:1px dashed #cdb9a3;padding:14px;font-size:13px}
+.receipt h4{text-align:center;margin:0 0 4px;font-size:16px}
+.receipt .c{text-align:center}
+.receipt table td,.receipt table th{border:0;padding:2px 0;background:none;white-space:normal}
+.receipt hr{border:0;border-top:1px dashed #999;margin:6px 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3b2a20;color:#fff;padding:10px 18px;border-radius:10px;z-index:70;display:none;max-width:90vw}
+#toast.err{background:var(--bad)}
+.hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+@media (max-width:980px){.pos,.grid2{grid-template-columns:1fr}.cart{position:static}}
+@media (max-width:600px){header{padding:8px 10px}nav{top:0;position:relative;padding:6px 8px 0}main{padding:10px 8px 30px}.pgrid{grid-template-columns:repeat(2,1fr)}.kpi .v{font-size:18px}.pays{grid-template-columns:repeat(2,1fr)}}
+@media print{body *{visibility:hidden}#receipt,#receipt *{visibility:visible}#receipt{position:absolute;left:0;top:0;width:80mm;border:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand" id="shopTitle">Coffee Gear POS</div>
+  <span class="badge" id="modeBadge">…</span>
+  <span class="hgap"></span>
+  <select id="langSel" aria-label="Language"></select>
+  <label><input type="checkbox" id="khrToggle" style="width:auto"><span data-i18n="showKhr"></span></label>
+  <label><span data-i18n="rate"></span><input type="number" id="rateInput" class="rate" min="1" step="1"></label>
+  <button id="settingsBtn" data-i18n="settings"></button>
+</header>
+<nav id="nav">
+  <button data-view="pos" class="on" data-i18n="navPos"></button>
+  <button data-view="catalog" data-i18n="navCatalog"></button>
+  <button data-view="purchase" data-i18n="navPurchase"></button>
+  <button data-view="inventory" data-i18n="navInventory"></button>
+  <button data-view="reports" data-i18n="navReports"></button>
+</nav>
+<main>
+  <section class="view on" id="view-pos">
+    <div class="pos">
+      <div>
+        <div class="card">
+          <div class="chips" id="catChips"></div>
+          <input id="posSearch" type="search" data-i18n-ph="search">
+          <div class="pgrid" id="productGrid"></div>
+        </div>
+        <div class="card">
+          <h3 data-i18n="recentOrders"></h3>
+          <div class="tw"><table><thead><tr><th data-i18n="order"></th><th data-i18n="date"></th><th data-i18n="payment"></th><th class="n" data-i18n="total"></th><th data-i18n="status"></th><th data-i18n="actions"></th></tr></thead><tbody id="recentTable"></tbody></table></div>
+        </div>
+      </div>
+      <aside class="card cart">
+        <h3><span data-i18n="cart"></span><span class="sp"></span><button class="btn sm" id="clearCartBtn" data-i18n="clear"></button></h3>
+        <div id="cartLines"></div>
+        <div class="form" style="margin-top:10px">
+          <label><span data-i18n="discount"></span><input id="discountInput" type="number" min="0" step="0.01" placeholder="0.00"></label>
+          <label><span data-i18n="delivery"></span><input id="deliveryInput" type="number" min="0" step="0.01" placeholder="0.00"></label>
+        </div>
+        <div class="fld" style="margin-top:10px"><span data-i18n="payment"></span><div class="pays" id="payMethods"></div></div>
+        <label class="fld" style="margin-top:10px"><span data-i18n="note"></span><input id="noteInput"></label>
+        <div id="cartTotals" style="margin:10px 0"></div>
+        <button class="btn pri big" id="checkoutBtn" data-i18n="checkout"></button>
+      </aside>
+    </div>
+  </section>
+
+  <section class="view" id="view-catalog">
+    <div class="grid2">
+      <div class="card">
+        <h3 id="catFormTitle" data-i18n="addCategory"></h3>
+        <form id="catForm" class="form">
+          <input type="hidden" name="id">
+          <label><span data-i18n="name"></span><input name="name" required maxlength="200"></label>
+          <label><span data-i18n="description"></span><input name="description" maxlength="4000"></label>
+          <div class="row"><button class="btn pri" data-i18n="save"></button><button type="button" class="btn" id="catCancel" data-i18n="cancel"></button></div>
+        </form>
+        <div class="tw" style="margin-top:12px"><table><thead><tr><th data-i18n="name"></th><th data-i18n="description"></th><th class="n" data-i18n="products"></th><th data-i18n="actions"></th></tr></thead><tbody id="catTable"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3 id="prodFormTitle" data-i18n="addProduct"></h3>
+        <form id="prodForm" class="form">
+          <input type="hidden" name="id">
+          <label><span data-i18n="sku"></span><input name="sku" required maxlength="80"></label>
+          <label><span data-i18n="name"></span><input name="name" required maxlength="200"></label>
+          <label><span data-i18n="category"></span><select name="category_id" required></select></label>
+          <label><span data-i18n="salePrice"></span><input name="sale_price" type="number" min="0" step="0.01" required></label>
+          <label><span data-i18n="threshold"></span><input name="low_stock_threshold" type="number" min="0" step="1" value="3"></label>
+          <label class="wide"><span data-i18n="description"></span><input name="description" maxlength="4000"></label>
+          <div class="row"><button class="btn pri" data-i18n="save"></button><button type="button" class="btn" id="prodCancel" data-i18n="cancel"></button></div>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <h3 data-i18n="products"></h3>
+      <div class="tw"><table><thead><tr><th data-i18n="sku"></th><th data-i18n="name"></th><th data-i18n="category"></th><th data-i18n="description"></th><th class="n" data-i18n="salePrice"></th><th class="n" data-i18n="avgCost"></th><th class="n" data-i18n="stock"></th><th class="n" data-i18n="threshold"></th><th data-i18n="actions"></th></tr></thead><tbody id="prodTable"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-purchase">
+    <div class="card">
+      <h3 data-i18n="newPurchase"></h3>
+      <form id="purForm">
+        <div class="form">
+          <label><span data-i18n="date"></span><input name="date" type="date" required></label>
+          <label><span data-i18n="supplier"></span><input name="supplier" maxlength="200"></label>
+          <label><span data-i18n="allocation"></span><select name="allocation"><option value="amount" data-i18n="allocAmount"></option><option value="quantity" data-i18n="allocQty"></option></select></label>
+          <label><span data-i18n="shipping"></span><input name="shipping" type="number" min="0" step="0.01" placeholder="0.00"></label>
+          <label><span data-i18n="otherFee"></span><input name="other_fee" type="number" min="0" step="0.01" placeholder="0.00"></label>
+          <label><span data-i18n="note"></span><input name="note" maxlength="4000"></label>
+        </div>
+        <div class="tw" style="margin-top:12px"><table><thead><tr><th data-i18n="products"></th><th class="n" data-i18n="qty"></th><th class="n" data-i18n="unitCost"></th><th class="n" data-i18n="subtotal"></th><th class="n" data-i18n="allocatedFee"></th><th class="n" data-i18n="landedUnit"></th><th></th></tr></thead><tbody id="purLines"></tbody></table></div>
+        <div class="row" style="margin-top:10px"><button type="button" class="btn" id="addLineBtn" data-i18n="addLine"></button><span class="hgap"></span><span id="purSummary"></span><button class="btn pri" data-i18n="submitPurchase"></button></div>
+      </form>
+    </div>
+    <div class="card">
+      <h3 data-i18n="purchaseHistory"></h3>
+      <div class="tw"><table><thead><tr><th data-i18n="order"></th><th data-i18n="date"></th><th data-i18n="supplier"></th><th data-i18n="allocation"></th><th class="n" data-i18n="subtotal"></th><th class="n" data-i18n="feeTotal"></th><th class="n" data-i18n="total"></th><th data-i18n="actions"></th></tr></thead><tbody id="purHistory"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-inventory">
+    <div class="kpis" id="invCards"></div>
+    <div class="card">
+      <h3><span data-i18n="stockTable"></span><span class="sp"></span><button class="btn sm" data-export="products" data-i18n="exportCsv"></button></h3>
+      <div class="tw"><table><thead><tr><th data-i18n="sku"></th><th data-i18n="name"></th><th data-i18n="category"></th><th class="n" data-i18n="stock"></th><th class="n" data-i18n="threshold"></th><th class="n" data-i18n="avgCost"></th><th class="n" data-i18n="value"></th><th data-i18n="status"></th></tr></thead><tbody id="invTable"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h3><span data-i18n="logs"></span><span class="sp"></span><button class="btn sm" data-export="inventory_logs" data-i18n="exportCsv"></button></h3>
+      <div class="tw" style="max-height:420px;overflow:auto"><table><thead><tr><th data-i18n="time"></th><th data-i18n="sku"></th><th data-i18n="name"></th><th data-i18n="kind"></th><th data-i18n="order"></th><th class="n" data-i18n="qtyDelta"></th><th class="n" data-i18n="stockAfter"></th><th class="n" data-i18n="valueDelta"></th></tr></thead><tbody id="logTable"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-reports">
+    <div class="card">
+      <div class="form">
+        <label><span data-i18n="start"></span><input type="date" id="repStart"></label>
+        <label><span data-i18n="end"></span><input type="date" id="repEnd"></label>
+        <label><span data-i18n="groupBy"></span><select id="repGroup"><option value="day" data-i18n="byDay"></option><option value="month" data-i18n="byMonth"></option></select></label>
+        <button class="btn pri" id="repQuery" data-i18n="query"></button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sm" data-range="today" data-i18n="today"></button>
+        <button class="btn sm" data-range="7" data-i18n="last7"></button>
+        <button class="btn sm" data-range="month" data-i18n="thisMonth"></button>
+        <button class="btn sm" data-range="year" data-i18n="thisYear"></button>
+      </div>
+    </div>
+    <div class="kpis" id="repCards"></div>
+    <div class="card">
+      <h3><span data-i18n="trend"></span><span class="sp"></span><span class="legend"><span><i style="background:#b5651d"></i><span data-i18n="revenue"></span></span><span><i style="background:#008fa6"></i><span data-i18n="netProfit"></span></span></span></h3>
+      <div id="chart"></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3 data-i18n="byCategory"></h3><div class="tw"><table><thead><tr><th data-i18n="category"></th><th class="n" data-i18n="qty"></th><th class="n" data-i18n="revenue"></th><th class="n" data-i18n="cogs"></th><th class="n" data-i18n="grossProfit"></th><th class="n" data-i18n="grossMargin"></th></tr></thead><tbody id="catProfit"></tbody></table></div></div>
+      <div class="card"><h3 data-i18n="byProduct"></h3><div class="tw"><table><thead><tr><th data-i18n="products"></th><th class="n" data-i18n="qty"></th><th class="n" data-i18n="revenue"></th><th class="n" data-i18n="cogs"></th><th class="n" data-i18n="grossProfit"></th><th class="n" data-i18n="grossMargin"></th></tr></thead><tbody id="prodProfit"></tbody></table></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3 data-i18n="expenseEntry"></h3>
+        <form id="expForm" class="form">
+          <label><span data-i18n="date"></span><input name="date" type="date" required></label>
+          <label><span data-i18n="category"></span><select name="category"><option value="advertising" data-i18n="exp_advertising"></option><option value="packaging" data-i18n="exp_packaging"></option><option value="misc" data-i18n="exp_misc"></option></select></label>
+          <label><span data-i18n="amount"></span><input name="amount" type="number" min="0.01" step="0.01" required></label>
+          <label><span data-i18n="description"></span><input name="description" maxlength="4000"></label>
+          <button class="btn pri" data-i18n="add"></button>
+        </form>
+        <div class="tw" style="margin-top:12px;max-height:300px;overflow:auto"><table><thead><tr><th data-i18n="date"></th><th data-i18n="category"></th><th class="n" data-i18n="amount"></th><th data-i18n="description"></th><th></th></tr></thead><tbody id="expTable"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="exportTitle"></h3>
+        <div class="row">
+          <button class="btn" data-export="report" data-i18n="csv_report"></button>
+          <button class="btn" data-export="sales" data-i18n="csv_sales"></button>
+          <button class="btn" data-export="purchases" data-i18n="csv_purchases"></button>
+          <button class="btn" data-export="expenses" data-i18n="csv_expenses"></button>
+          <button class="btn" data-export="products" data-i18n="csv_products"></button>
+          <button class="btn" data-export="inventory_logs" data-i18n="csv_inventory_logs"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="modal" id="modal"><div class="mbox" id="modalBody"></div></div>
+<div class="tip" id="tip"></div>
+<div id="toast"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<script src="i18n.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
